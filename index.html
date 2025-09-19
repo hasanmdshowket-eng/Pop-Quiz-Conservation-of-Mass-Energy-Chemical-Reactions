@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pop Quiz — Conservation of Mass & Energy + Chemical Reactions (20 MCQs)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script>
+    MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji"; background:#f7fafc}
+    .card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,.06);padding:24px}
+    .opt:hover{background:#f8fafc}
+    .pill{border:1px solid #e5e7eb;border-radius:999px;padding:.15rem .6rem;font-size:.8rem}
+    .kbd{font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; background:#111827;color:#fff;border-radius:6px;padding:.12rem .4rem;font-size:.82rem}
+    details > summary {cursor:pointer}
+  </style>
+</head>
+<body class="text-slate-800">
+  <div class="max-w-5xl mx-auto p-6 md:p-10 space-y-6">
+    <header class="text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900">Pop Quiz — Conservation of Mass & Energy + Chemical Reactions</h1>
+      <p class="text-slate-600 mt-2">20 MCQs • Q1–5 Knowledge • Q6–10 True/False • Q11–15 Matching • Q16–20 Contextual + Simple Calculations</p>
+      <p class="text-sm text-slate-500 mt-1">MathJax renders formulas like $2H_2 + O_2 \\to 2H_2O$.</p>
+    </header>
+
+    <section class="card">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="pill">Timer</span>
+          <span id="timer" class="font-semibold">20:00</span>
+        </div>
+        <span class="pill">Max Score: 20</span>
+      </div>
+      <input id="studentName" class="mt-4 w-full rounded-md border border-slate-300 px-3 py-2" placeholder="Student name (optional) — ชื่อนักเรียน (ถ้ามี)"/>
+      <p class="text-sm text-slate-500 mt-2">Press <span class="kbd">Submit</span> to auto-score and reveal explanations.</p>
+    </section>
+
+    <form id="quiz" class="space-y-6"></form>
+
+    <section class="card">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold">Score & Feedback</h2>
+        <button id="submitBtn" type="button" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 font-semibold">Submit</button>
+      </div>
+      <div id="result" class="mt-4 text-lg font-semibold"></div>
+      <div id="feedback" class="mt-2 text-slate-700"></div>
+
+      <details class="mt-4">
+        <summary class="font-semibold text-slate-900">Show Answer Key (with explanations)</summary>
+        <div id="answerKey" class="mt-3 space-y-3 text-sm"></div>
+      </details>
+    </section>
+
+    <footer class="text-center text-slate-500 pb-8">
+      <p>&copy; 2025 Science Pop Quiz. Educational use only.</p>
+    </footer>
+  </div>
+
+<script>
+// =============== Question Bank ===============
+const MM = { H2O: 18.015, H2: 2.016, O2: 31.998 };
+
+const questions = [
+  // Q1–5 Knowledge
+  {
+    id:1, type:'mcq',
+    prompt:"Which statement best describes the Law of Conservation of Mass?",
+    choices:[
+      "Mass can be created but not destroyed.",
+      "In a closed system, total mass of reactants equals total mass of products.",
+      "Energy is always absorbed in chemical reactions.",
+      "Mass and volume are always conserved."
+    ],
+    correct:1,
+    explanation:"In a closed system, the total mass before and after a reaction is the same. (อนุรักษ์มวลในระบบปิด)"
+  },
+  {
+    id:2, type:'mcq',
+    prompt:"Choose the correctly balanced form of hydrogen burning in oxygen to form water.",
+    choices:[
+      "$H_2 + O_2 \\to H_2O$",
+      "$2H_2 + O_2 \\to 2H_2O$",
+      "$H_2 + 2O_2 \\to H_2O_2$",
+      "$2H_2 + 2O_2 \\to 2H_2O_2$"
+    ],
+    correct:1,
+    explanation:"Balanced: 2H₂ + O₂ → 2H₂O; atoms of H and O match on both sides."
+  },
+  {
+    id:3, type:'mcq',
+    prompt:"Which of the following is typically observed in an exothermic reaction?",
+    choices:["Temperature of surroundings decreases","Heat is released to surroundings","Mass increases noticeably","No energy change"],
+    correct:1,
+    explanation:"Exothermic reactions release heat (คายความร้อน), often warming the surroundings."
+  },
+  {
+    id:4, type:'mcq',
+    prompt:"Approximate molar mass of water ($H_2O$) is…",
+    choices:["16.00 g/mol","17.008 g/mol","18.015 g/mol","20.032 g/mol"],
+    correct:2,
+    explanation:"Using H=1.008 and O=15.999 → 2×1.008 + 15.999 ≈ 18.015 g/mol."
+  },
+  {
+    id:5, type:'mcq',
+    prompt:"In a chemical equation, substances that are formed are called…",
+    choices:["Reactants","Catalysts","Products","Solvents"],
+    correct:2,
+    explanation:"Products (ผลิตภัณฑ์) are formed; reactants (สารตั้งต้น) are consumed."
+  },
+
+  // Q6–10 True/False
+  {
+    id:6, type:'tf',
+    prompt:"In a closed system, the mass of reactants equals the mass of products.",
+    choices:["True","False"],
+    correct:0,
+    explanation:"This is the Law of Conservation of Mass."
+  },
+  {
+    id:7, type:'tf',
+    prompt:"Combustion of glucose produces only carbon monoxide and water.",
+    choices:["True","False"],
+    correct:1,
+    explanation:"Complete combustion produces CO₂ and H₂O (not CO)."
+  },
+  {
+    id:8, type:'tf',
+    prompt:"Rusting of iron is a reduction process for iron metal.",
+    choices:["True","False"],
+    correct:1,
+    explanation:"Rusting is oxidation of Fe to iron(III) oxide (การเกิดสนิมคือปฏิกิริยาออกซิเดชัน)."
+  },
+  {
+    id:9, type:'tf',
+    prompt:"When acid rain reacts with limestone ($CaCO_3$), carbon dioxide gas is released.",
+    choices:["True","False"],
+    correct:0,
+    explanation:"$CaCO_3 + H_2SO_4 \\to CaSO_4 + H_2O + CO_2 \\uparrow$ — bubbles indicate gas formation."
+  },
+  {
+    id:10, type:'tf',
+    prompt:"During an exothermic reaction, the temperature of the surroundings decreases.",
+    choices:["True","False"],
+    correct:1,
+    explanation:"Exothermic → heat released → surroundings tend to warm, not cool."
+  },
+
+  // Q11–15 Matching (five separate items)
+  // Each matching counts as 1 point if all pairs correct
+  {
+    id:11, type:'match',
+    prompt:"Match evidence of a reaction to what you observe.",
+    pairs:[
+      {left:"A. Precipitate", key:"1"},
+      {left:"B. Gas evolution", key:"2"},
+      {left:"C. Color change", key:"3"}
+    ],
+    rightOptions:[
+      {value:"1", text:"Solid forms in solution"},
+      {value:"2", text:"Bubbles / fizz appear"},
+      {value:"3", text:"Appearance shifts (indicator change)"}
+    ],
+    explanation:"Classic reaction signs: solid, bubbles, or color change."
+  },
+  {
+    id:12, type:'match',
+    prompt:"Match energy terms.",
+    pairs:[
+      {left:"A. Exothermic", key:"1"},
+      {left:"B. Endothermic", key:"2"},
+      {left:"C. ΔH sign", key:"3"}
+    ],
+    rightOptions:[
+      {value:"1", text:"Releases heat; surroundings warm"},
+      {value:"2", text:"Absorbs heat; surroundings cool"},
+      {value:"3", text:"Negative for exo; positive for endo"}
+    ],
+    explanation:"Exo: heat out (ΔH < 0); Endo: heat in (ΔH > 0)."
+  },
+  {
+    id:13, type:'match',
+    prompt:"Match everyday process to reaction type.",
+    pairs:[
+      {left:"A. Burning ethanol", key:"1"},
+      {left:"B. Rusting iron", key:"2"},
+      {left:"C. Acid + base", key:"3"}
+    ],
+    rightOptions:[
+      {value:"1", text:"Combustion"},
+      {value:"2", text:"Oxidation/corrosion"},
+      {value:"3", text:"Neutralization"}
+    ],
+    explanation:"Combustion uses O₂; rust is oxidation; acid + base → salt + water."
+  },
+  {
+    id:14, type:'match',
+    prompt:"Acid rain + limestone products: match species to type.",
+    pairs:[
+      {left:"A. CaSO₄", key:"1"},
+      {left:"B. H₂O", key:"2"},
+      {left:"C. CO₂", key:"3"}
+    ],
+    rightOptions:[
+      {value:"1", text:"Salt"},
+      {value:"2", text:"Liquid product"},
+      {value:"3", text:"Gas released"}
+    ],
+    explanation:"$CaCO_3 + H_2SO_4 \\to CaSO_4 + H_2O + CO_2$."
+  },
+  {
+    id:15, type:'match',
+    prompt:"Match simple lab tests with observations.",
+    pairs:[
+      {left:"A. Iodine + starch", key:"1"},
+      {left:"B. Benedict’s + sugar (heated)", key:"2"},
+      {left:"C. CO₂ + limewater", key:"3"}
+    ],
+    rightOptions:[
+      {value:"1", text:"Blue-black complex"},
+      {value:"2", text:"Brick-red precipitate"},
+      {value:"3", text:"Turns cloudy (CaCO₃)"}
+    ],
+    explanation:"Common qualitative tests used in school labs."
+  },
+
+  // Q16–20 Contextual + Simple Calculations
+  {
+    id:16, type:'mcq',
+    prompt:"Given 4.032 g $H_2$ and 31.998 g $O_2$ react completely to form water, what mass of $H_2O$ is produced?",
+    choices:["18.015 g","32.000 g","36.030 g","40.000 g"],
+    correct:2,
+    explanation:"2 mol $H_2$ + 1 mol $O_2$ → 2 mol $H_2O$; mass is conserved: 4.032 + 31.998 = 36.030 g."
+  },
+  {
+    id:17, type:'mcq',
+    prompt:"A mix has 6.048 g $H_2$ and 31.998 g $O_2$. Which is the limiting reactant for forming water?",
+    choices:["$H_2$","$O_2$","Neither (exactly stoichiometric)","Water"],
+    correct:1,
+    explanation:"31.998 g $O_2$ = 1 mol; needs 2 mol $H_2$ (=4.032 g). You have 6.048 g → $O_2$ limits."
+  },
+  {
+    id:18, type:'mcq',
+    prompt:"From $2H_2 + O_2 \\to 2H_2O$, starting with 2 mol $H_2$ and 1 mol $O_2$ gives how many mol $H_2O$?",
+    choices:["1 mol","2 mol","3 mol","4 mol"],
+    correct:1,
+    explanation:"Stoichiometry shows 2 mol $H_2$ + 1 mol $O_2$ → 2 mol $H_2O$."
+  },
+  {
+    id:19, type:'mcq',
+    prompt:"Approximately how much energy is released when 1 mol of liquid water ($H_2O$) forms from $H_2$ and $O_2$?",
+    choices:["120 kJ","242 kJ","286 kJ","572 kJ"],
+    correct:2,
+    explanation:"About 285.8 kJ per mol for liquid water; ≈571.6 kJ for 2 mol."
+  },
+  {
+    id:20, type:'mcq',
+    prompt:"For forming 2 mol of liquid $H_2O$, the mass defect $\\Delta m = E/c^2$ is closest to…",
+    choices:["$6.36 \\times 10^{-9}\\,\\text{g}$","$6.36 \\times 10^{-6}\\,\\text{g}$","$6.36 \\times 10^{-3}\\,\\text{g}$","$6.36 \\times 10^{-12}\\,\\text{g}$"],
+    correct:0,
+    explanation:"Using $E\\approx 571.6$ kJ and $c=3.00\\times 10^8$ m/s gives $\\Delta m \\approx 6.36\\times10^{-9}$ g — tiny."
+  }
+];
+
+// =============== Render ===============
+const quizEl = document.getElementById('quiz');
+
+function renderMCQ(q, index){
+  const opts = q.choices.map((c,i)=>`
+    <label class="block opt border border-slate-200 rounded-lg px-3 py-2 mt-2">
+      <input type="radio" name="q${q.id}" value="${i}" class="mr-2">
+      <span class="align-middle">${c}</span>
+    </label>`).join('');
+  return `<div class="card" id="q-${q.id}">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-slate-900">Q${index}. ${q.prompt}</h3>
+      <span class="pill">MCQ</span>
+    </div>
+    <div class="mt-2">${opts}</div>
+    <p class="mt-2 hidden text-sm text-slate-600" id="exp-${q.id}"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+  </div>`;
+}
+
+function renderTF(q, index){
+  const opts = q.choices.map((c,i)=>`
+    <label class="block opt border border-slate-200 rounded-lg px-3 py-2 mt-2">
+      <input type="radio" name="q${q.id}" value="${i}" class="mr-2">
+      <span class="align-middle">${c}</span>
+    </label>`).join('');
+  return `<div class="card" id="q-${q.id}">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-slate-900">Q${index}. ${q.prompt}</h3>
+      <span class="pill">True/False</span>
+    </div>
+    <div class="mt-2">${opts}</div>
+    <p class="mt-2 hidden text-sm text-slate-600" id="exp-${q.id}"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+  </div>`;
+}
+
+function renderMatch(q, index){
+  const rights = q.rightOptions.slice();
+  const optionsHTML = ['<option value="">— choose —</option>']
+    .concat(rights.map(r=>`<option value="${r.value}">${r.text}</option>`)).join('');
+  const rows = q.pairs.map((p,i)=>`
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center border border-slate-200 rounded-lg p-3">
+      <div class="font-medium">${p.left}</div>
+      <div class="md:col-span-2">
+        <select name="q${q.id}-row${i}" class="w-full border border-slate-300 rounded-md px-3 py-2">
+          ${optionsHTML}
+        </select>
+      </div>
+    </div>`).join('');
+  const legend = rights.map(r=>`<li>${r.value}. ${r.text}</li>`).join('');
+  return `<div class="card" id="q-${q.id}">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-slate-900">Q${index}. ${q.prompt}</h3>
+      <span class="pill">Matching</span>
+    </div>
+    <div class="mt-3">
+      <ol class="list-decimal ml-6 mb-3 text-sm text-slate-600">${legend}</ol>
+      <div class="space-y-3">${rows}</div>
+    </div>
+    <p class="mt-2 hidden text-sm text-slate-600" id="exp-${q.id}"><span class="font-semibold">Explanation:</span> ${q.explanation}</p>
+  </div>`;
+}
+
+function renderQuiz(){
+  let index = 1;
+  const html = questions.map(q=>{
+    if(q.type==='mcq') return renderMCQ(q, index++);
+    if(q.type==='tf')  return renderTF(q, index++);
+    if(q.type==='match') return renderMatch(q, index++);
+  }).join('');
+  quizEl.innerHTML = html;
+}
+renderQuiz();
+
+// =============== Scoring ===============
+function scoreQuiz(){
+  let score = 0;
+  let feedback = [];
+  let keyHTML = [];
+  questions.forEach(q=>{
+    if(q.type==='mcq' || q.type==='tf'){
+      const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+      const pick = sel ? parseInt(sel.value) : null;
+      const correct = q.correct;
+      const isCorrect = pick === correct;
+      if(isCorrect) score += 1;
+      document.getElementById(`exp-${q.id}`).classList.remove('hidden');
+      keyHTML.push(`<div><span class="font-semibold">Q${q.id}:</span> ${q.prompt}<br><span class="text-green-700">Answer:</span> ${q.choices[correct]}<br><span class="text-slate-600">${q.explanation}</span></div>`);
+      if(!isCorrect){
+        feedback.push(`Q${q.id}: Review this concept.`);
+      }
+    }else if(q.type==='match'){
+      let correctCount = 0;
+      q.pairs.forEach((p,i)=>{
+        const sel = document.querySelector(`select[name="q${q.id}-row${i}"]`);
+        const val = sel ? sel.value : "";
+        if(val === p.key) correctCount++;
+      });
+      const isAllCorrect = correctCount === q.pairs.length;
+      if(isAllCorrect) score += 1;
+      document.getElementById(`exp-${q.id}`).classList.remove('hidden');
+      const mapping = q.pairs.map((p)=>`${p.left} → ${p.key}`).join('; ');
+      keyHTML.push(`<div><span class="font-semibold">Q${q.id}:</span> ${q.prompt}<br><span class="text-green-700">Answer:</span> ${mapping}<br><span class="text-slate-600">${q.explanation}</span></div>`);
+      if(!isAllCorrect){
+        feedback.push(`Q${q.id}: ${correctCount}/${q.pairs.length} matches correct — revisit the terms.`);
+      }
+    }
+  });
+  const name = (document.getElementById('studentName').value || "Student").trim();
+  document.getElementById('result').textContent = `${name}: ${score} / 20`;
+  document.getElementById('feedback').innerHTML = feedback.length ? ("Tips: " + feedback.join(" ")) : "Great job! 🎉";
+  document.getElementById('answerKey').innerHTML = keyHTML.join("<hr class='my-2 border-slate-200'>");
+}
+
+// =============== Timer (20:00) ===============
+let remaining = 20*60; // seconds
+const timerEl = document.getElementById('timer');
+const tick = () => {
+  const m = String(Math.floor(remaining/60)).padStart(2,'0');
+  const s = String(remaining%60).padStart(2,'0');
+  timerEl.textContent = `${m}:${s}`;
+  if(remaining<=0){
+    clearInterval(t);
+    scoreQuiz();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.classList.add('opacity-50','cursor-not-allowed');
+  }
+  remaining--;
+};
+const t = setInterval(tick, 1000);
+tick();
+
+document.getElementById('submitBtn').addEventListener('click', scoreQuiz);
+</script>
+</body>
+</html>
